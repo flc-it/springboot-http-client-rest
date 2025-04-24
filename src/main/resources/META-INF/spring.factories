@@ -1,0 +1,1 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=org.flcit.springboot.http.client.rest.HttpRestHealthIndicatorAutoConfiguration
