@@ -16,7 +16,7 @@
 
 package org.flcit.springboot.http.client.rest.interceptor.basic;
 
-import org.apache.http.auth.UsernamePasswordCredentials;
+import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.http.HttpRequest;
 
@@ -52,7 +52,7 @@ public class BasicHeadersInterceptor extends BaseHeadersInterceptor implements I
      */
     @Override
     public void afterPropertiesSet() throws Exception {
-        this.basicCredentials = new UsernamePasswordCredentials(username, password);
+        this.basicCredentials = new UsernamePasswordCredentials(username, password.toCharArray());
     }
 
     /**

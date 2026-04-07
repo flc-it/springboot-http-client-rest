@@ -25,8 +25,8 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.flcit.commons.core.functional.consumer.ConsumerIOException;
 import org.flcit.commons.core.functional.function.FunctionIOException;
@@ -407,13 +407,13 @@ public class BaseRestTemplate extends org.springframework.web.client.RestTemplat
                 .setSimpleClient(this.simpleClientHttp)
                 .setSslCertificateVerification(this.sslCertificateVerification)
                 .setProxy(this.proxy)
-                .setStreaming(this.streaming)
+                //.setStreaming(this.streaming)
                 .setChunkSize(this.chunkSize)
                 .setConnectTimeout(this.connectTimeout)
-                .setConnectionRequestTimeout(this.connectionRequestTimeout)
+                //.setConnectionRequestTimeout(this.connectionRequestTimeout)
                 .setSocketTimeout(this.socketTimeout)
-                .setMaxConnectionTotal(this.maxConnectionTotal)
-                .setMaxConnectionPerRoute(this.maxConnectionPerRoute)
+                //.setMaxConnectionTotal(this.maxConnectionTotal)
+                //.setMaxConnectionPerRoute(this.maxConnectionPerRoute)
                 .setTraces(this.traces == null ? null : new HttpClientTracesConfiguration(this.traces));
     }
 
@@ -1438,26 +1438,26 @@ public class BaseRestTemplate extends org.springframework.web.client.RestTemplat
 
     private <T> T execute(String url, Map<String, ?> queryParams, HttpMethod method, RequestCallback requestCallback,
             ResponseExtractor<T> responseExtractor, Object... uriVariables) throws RestClientException {
-        return doExecute(uri(url, queryParams, uriVariables), method, requestCallback, responseExtractor);
+        return execute(uri(url, queryParams, uriVariables), method, requestCallback, responseExtractor);
     }
 
     private <T> T execute(String url, Map<String, ?> queryParams, HttpMethod method, RequestCallback requestCallback,
             ResponseExtractor<T> responseExtractor, Map<String, ?> uriVariables)
                     throws RestClientException {
-        return doExecute(uri(url, queryParams, uriVariables), method, requestCallback, responseExtractor);
+        return execute(uri(url, queryParams, uriVariables), method, requestCallback, responseExtractor);
     }
 
     @Override
-    protected <T> T doExecute(URI url, HttpMethod method, RequestCallback requestCallback,
+    public <T> T execute(URI url, HttpMethod method, RequestCallback requestCallback,
             ResponseExtractor<T> responseExtractor) throws RestClientException {
         return this.loadBalancer != null && this.loadBalancer.hasFailOver() ? doFailOverExecute(url, method, requestCallback, responseExtractor, 0, 0)
-                : super.doExecute(url, method, requestCallback, responseExtractor);
+                : super.execute(url, method, requestCallback, responseExtractor);
     }
 
     private <T> T doFailOverExecute(URI url, HttpMethod method, RequestCallback requestCallback,
             ResponseExtractor<T> responseExtractor, int nbFail, int nbRetry) throws RestClientException {
         try {
-            T v = super.doExecute(url, method, requestCallback, responseExtractor);
+            T v = super.execute(url, method, requestCallback, responseExtractor);
             loadBalancer.ok(url);
             return v;
         } catch (RestClientException e) {
