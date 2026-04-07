@@ -21,7 +21,7 @@ import java.util.Base64;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import org.apache.http.auth.UsernamePasswordCredentials;
+import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpRequest;
 import org.springframework.http.client.ClientHttpRequestExecution;
@@ -90,7 +90,7 @@ public interface HeadersInterceptor extends ClientHttpRequestInterceptor {
      */
     static void putBasic(final HttpRequest request, final UsernamePasswordCredentials credentials) {
         if (credentials != null) {
-            request.getHeaders().add(HttpHeaders.AUTHORIZATION, "Basic " + Base64.getEncoder().encodeToString((credentials.getUserName() + ':' + credentials.getPassword()).getBytes()));
+            request.getHeaders().add(HttpHeaders.AUTHORIZATION, "Basic " + Base64.getEncoder().encodeToString((credentials.getUserName() + ':' + new String(credentials.getUserPassword())).getBytes()));
         }
     }
 

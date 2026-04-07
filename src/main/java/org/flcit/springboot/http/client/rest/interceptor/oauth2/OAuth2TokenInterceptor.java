@@ -21,6 +21,7 @@ import java.net.URI;
 
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpRequest;
 import org.springframework.http.client.ClientHttpRequestExecution;
@@ -90,7 +91,7 @@ public abstract class OAuth2TokenInterceptor extends ClientCredentialsOAuth2Auth
     }
 
     private OAuth2InjectableToken token() {
-        return getRestTemplate().exchangeNative(this.url, HttpMethod.POST, new HttpEntity<>(this.authentificationRequest, null), OAuth2InjectableToken.class).getBody();
+        return getRestTemplate().exchangeNative(this.url, HttpMethod.POST, new HttpEntity<>(this.authentificationRequest, HttpHeaders.EMPTY), OAuth2InjectableToken.class).getBody();
     }
 
     /**

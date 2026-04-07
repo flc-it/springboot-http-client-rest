@@ -26,7 +26,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.converter.HttpMessageNotWritableException;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 
 /**
  * 
@@ -38,7 +38,7 @@ import org.springframework.http.converter.json.MappingJackson2HttpMessageConvert
 public class JsonFixEncodingHttpMessageConverter implements HttpMessageConverter<Object> {
 
     private static final List<MediaType> MEDIA_TYPES_SUPPORTED = Collections.singletonList(MediaType.APPLICATION_JSON);
-    private final MappingJackson2HttpMessageConverter mappingJackson2HttpMessageConverter = new MappingJackson2HttpMessageConverter();
+    private final JacksonJsonHttpMessageConverter mappingJackson2HttpMessageConverter = new JacksonJsonHttpMessageConverter();
 
     /**
      *

@@ -25,8 +25,8 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.flcit.commons.core.functional.consumer.ConsumerIOException;
 import org.flcit.commons.core.functional.function.FunctionIOException;
@@ -53,7 +53,7 @@ import org.flcit.springboot.http.client.rest.extractor.file.FunctionFileResponse
 import org.flcit.springboot.http.client.rest.health.HealthRestIndicator;
 import org.springframework.beans.factory.BeanNameAware;
 import org.springframework.beans.factory.InitializingBean;
-import org.springframework.boot.actuate.health.Status;
+import org.springframework.boot.health.contributor.Status;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -63,8 +63,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.http.converter.HttpMessageConverter;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
-import org.springframework.http.converter.xml.MappingJackson2XmlHttpMessageConverter;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
+import org.springframework.http.converter.xml.JacksonXmlHttpMessageConverter;
 import org.springframework.util.ClassUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.HttpMessageConverterExtractor;
@@ -72,7 +72,7 @@ import org.springframework.web.client.RequestCallback;
 import org.springframework.web.client.ResponseExtractor;
 import org.springframework.web.client.RestClientException;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 
@@ -143,8 +143,8 @@ public class BaseRestTemplate extends org.springframework.web.client.RestTemplat
     }
 
     private static void fixMappingJacksonXmlAfterJson(final List<HttpMessageConverter<?>> converters) {
-        final int xmlConverter = org.flcit.commons.core.util.CollectionUtils.indexOf(converters, MappingJackson2XmlHttpMessageConverter.class::isInstance);
-        final int jsonConverter = org.flcit.commons.core.util.CollectionUtils.indexOf(converters, MappingJackson2HttpMessageConverter.class::isInstance);
+        final int xmlConverter = org.flcit.commons.core.util.CollectionUtils.indexOf(converters, JacksonXmlHttpMessageConverter.class::isInstance);
+        final int jsonConverter = org.flcit.commons.core.util.CollectionUtils.indexOf(converters, JacksonJsonHttpMessageConverter.class::isInstance);
         if (xmlConverter != -1 && jsonConverter != -1
                 && xmlConverter < jsonConverter) {
             Collections.swap(converters, xmlConverter, jsonConverter);
@@ -407,13 +407,13 @@ public class BaseRestTemplate extends org.springframework.web.client.RestTemplat
                 .setSimpleClient(this.simpleClientHttp)
                 .setSslCertificateVerification(this.sslCertificateVerification)
                 .setProxy(this.proxy)
-                .setStreaming(this.streaming)
+                //.setStreaming(this.streaming)
                 .setChunkSize(this.chunkSize)
                 .setConnectTimeout(this.connectTimeout)
-                .setConnectionRequestTimeout(this.connectionRequestTimeout)
+                //.setConnectionRequestTimeout(this.connectionRequestTimeout)
                 .setSocketTimeout(this.socketTimeout)
-                .setMaxConnectionTotal(this.maxConnectionTotal)
-                .setMaxConnectionPerRoute(this.maxConnectionPerRoute)
+                //.setMaxConnectionTotal(this.maxConnectionTotal)
+                //.setMaxConnectionPerRoute(this.maxConnectionPerRoute)
                 .setTraces(this.traces == null ? null : new HttpClientTracesConfiguration(this.traces));
     }
 
@@ -1438,26 +1438,26 @@ public class BaseRestTemplate extends org.springframework.web.client.RestTemplat
 
     private <T> T execute(String url, Map<String, ?> queryParams, HttpMethod method, RequestCallback requestCallback,
             ResponseExtractor<T> responseExtractor, Object... uriVariables) throws RestClientException {
-        return doExecute(uri(url, queryParams, uriVariables), method, requestCallback, responseExtractor);
+        return execute(uri(url, queryParams, uriVariables), method, requestCallback, responseExtractor);
     }
 
     private <T> T execute(String url, Map<String, ?> queryParams, HttpMethod method, RequestCallback requestCallback,
             ResponseExtractor<T> responseExtractor, Map<String, ?> uriVariables)
                     throws RestClientException {
-        return doExecute(uri(url, queryParams, uriVariables), method, requestCallback, responseExtractor);
+        return execute(uri(url, queryParams, uriVariables), method, requestCallback, responseExtractor);
     }
 
     @Override
-    protected <T> T doExecute(URI url, HttpMethod method, RequestCallback requestCallback,
+    public <T> T execute(URI url, HttpMethod method, RequestCallback requestCallback,
             ResponseExtractor<T> responseExtractor) throws RestClientException {
         return this.loadBalancer != null && this.loadBalancer.hasFailOver() ? doFailOverExecute(url, method, requestCallback, responseExtractor, 0, 0)
-                : super.doExecute(url, method, requestCallback, responseExtractor);
+                : super.execute(url, method, requestCallback, responseExtractor);
     }
 
     private <T> T doFailOverExecute(URI url, HttpMethod method, RequestCallback requestCallback,
             ResponseExtractor<T> responseExtractor, int nbFail, int nbRetry) throws RestClientException {
         try {
-            T v = super.doExecute(url, method, requestCallback, responseExtractor);
+            T v = super.execute(url, method, requestCallback, responseExtractor);
             loadBalancer.ok(url);
             return v;
         } catch (RestClientException e) {
